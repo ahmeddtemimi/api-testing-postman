@@ -1,0 +1,1539 @@
+{
+  "info": {
+    "name": "qa-bug-tracker \u2014 Manual API Testing",
+    "description": "Manual API test requests for qa-bug-tracker (github.com/ahmeddtemimi/qa-bug-tracker), executed by hand in Postman. Auth is a JWT in the httpOnly qa_session cookie: run a Login request first and Postman keeps the cookie. Each request description states the expected status and response. Negative cases (401/403/400/404/422) are included as separate named requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as QA (valid)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Expected: 200. Body { user: { id, name, email, role: 'QA' } } and Set-Cookie qa_session (JWT, httpOnly). Postman stores the cookie for later requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qa@demo.local\",\n  \"password\": \"Qa123456!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login as Developer (valid)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Expected: 200, role DEVELOPER. Use this session for the 403 role checks.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dev@demo.local\",\n  \"password\": \"Dev123456!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login as Admin (valid)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Expected: 200, role ADMIN.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@demo.local\",\n  \"password\": \"Admin123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login with wrong password (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Expected: 401 UNAUTHORIZED, message 'Invalid email or password'. Same generic error for unknown email (no account enumeration).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qa@demo.local\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login with invalid email format (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Expected: 422 VALIDATION_ERROR with field details for email.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"not-an-email\",\n  \"password\": \"Qa123456!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get current user (authenticated)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Expected: 200 { user: {...} } for the session cookie."
+          }
+        },
+        {
+          "name": "Get current user without session (negative)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Clear cookies first. Expected: 401 UNAUTHORIZED."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Expected: 200; session cookie cleared. A following GET /api/auth/me returns 401."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects & Dashboard",
+      "item": [
+        {
+          "name": "List projects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects"
+              ]
+            },
+            "description": "Expected: 200 { projects: [...] } including seeded ShopSphere (SHOP) and NorthBank (BANK). Copy a project id into the {{projectId}} environment variable."
+          }
+        },
+        {
+          "name": "Get project by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/{{projectId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{projectId}}"
+              ]
+            },
+            "description": "Expected: 200 { project: {...} }."
+          }
+        },
+        {
+          "name": "Get unknown project (negative)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/nonexistent-id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "nonexistent-id"
+              ]
+            },
+            "description": "Expected: 404 NOT_FOUND with the standard error shape."
+          }
+        },
+        {
+          "name": "Create project as QA/Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects"
+              ]
+            },
+            "description": "Expected: 201 { project }. Key must be 2-10 uppercase letters/digits starting with a letter.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Mobile App\",\n  \"key\": \"DEMO\",\n  \"description\": \"Project created during manual API testing.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create project as Developer (negative, 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects"
+              ]
+            },
+            "description": "Log in as dev@demo.local first. Expected: 403 FORBIDDEN (only ADMIN/QA create projects).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dev Project\",\n  \"key\": \"DEVX\",\n  \"description\": \"Should be rejected.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create project with invalid key (negative, 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects"
+              ]
+            },
+            "description": "Expected: 422 VALIDATION_ERROR, details mention the key format.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad Key Project\",\n  \"key\": \"x\",\n  \"description\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get dashboard aggregates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard"
+              ]
+            },
+            "description": "Expected: 200 { dashboard: { totalBugs, openBugs, bugsByStatus, bugsBySeverity, testCases: { total, active, executed, passed, passRate }, recentBugs, recentExecutions } }."
+          }
+        },
+        {
+          "name": "Get dashboard without session (negative, 401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard"
+              ]
+            },
+            "description": "Clear cookies first. Expected: 401, no data leaked (TC-API-01)."
+          }
+        },
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Expected: 200 { users: [...] } with id/name/email/role. Copy ids into {{assigneeId}} if needed."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bugs",
+      "item": [
+        {
+          "name": "List bugs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ]
+            },
+            "description": "Expected: 200 { bugs: [...] } with the 10 seeded bugs. Copy a bug id into {{bugId}}."
+          }
+        },
+        {
+          "name": "List bugs filtered by status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs?status=NEW",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "NEW"
+                }
+              ]
+            },
+            "description": "Expected: 200, only NEW bugs returned."
+          }
+        },
+        {
+          "name": "List bugs filtered by severity + search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs?severity=CRITICAL&search=checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ],
+              "query": [
+                {
+                  "key": "severity",
+                  "value": "CRITICAL"
+                },
+                {
+                  "key": "search",
+                  "value": "checkout"
+                }
+              ]
+            },
+            "description": "Expected: 200, CRITICAL bugs matching the search term."
+          }
+        },
+        {
+          "name": "List bugs with invalid filter value (negative, 422)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs?status=NOT_A_STATUS",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "NOT_A_STATUS"
+                }
+              ]
+            },
+            "description": "Expected: 422 VALIDATION_ERROR \u2014 unknown enum values are rejected, not ignored."
+          }
+        },
+        {
+          "name": "Get bug by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}"
+              ]
+            },
+            "description": "Expected: 200 { bug: {...} } including project, reporter, assignee, comments."
+          }
+        },
+        {
+          "name": "Get unknown bug (negative, 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/nonexistent-id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "nonexistent-id"
+              ]
+            },
+            "description": "Expected: 404 NOT_FOUND (TC-API-04)."
+          }
+        },
+        {
+          "name": "Create bug as QA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ]
+            },
+            "description": "Expected: 201 { bug } with status NEW. Title min 5 chars, description min 10 chars.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Checkout total excludes shipping when promo code is applied\",\n  \"description\": \"Order total at checkout omits the shipping fee when a percentage promo code is applied, while the confirmation email includes it.\",\n  \"stepsToReproduce\": \"1. Add a product over $50 to the cart.\\n2. Go to checkout, standard shipping.\\n3. Apply promo SAVE10.\\n4. Compare displayed total with confirmation email.\",\n  \"expectedBehaviour\": \"Displayed total = subtotal - discount + shipping, matching the email.\",\n  \"actualBehaviour\": \"Displayed total omits the $6.99 shipping fee.\",\n  \"severity\": \"CRITICAL\",\n  \"priority\": \"P1\",\n  \"environment\": \"Chrome 131, macOS\",\n  \"projectId\": \"{{projectId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create bug missing title (negative, 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ]
+            },
+            "description": "Expected: 422 VALIDATION_ERROR with field-level details (TC-API-02).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Description without a title should be rejected by validation.\",\n  \"projectId\": \"{{projectId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create bug with malformed JSON (negative, 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ]
+            },
+            "description": "Expected: 400 BAD_REQUEST 'Request body must be valid JSON' (TC-API-02).",
+            "body": {
+              "mode": "raw",
+              "raw": "{ this is not json",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update bug severity/priority",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}"
+              ]
+            },
+            "description": "Expected: 200 { bug } with updated fields.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"severity\": \"MAJOR\",\n  \"priority\": \"P2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update bug with empty body (negative, 422)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}"
+              ]
+            },
+            "description": "Expected: 422 \u2014 at least one field must be provided.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add comment to bug",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "comments"
+              ]
+            },
+            "description": "Expected: 201 { comment } attributed to the session user.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Reproduced on staging with promo SAVE10; total is missing the $6.99 shipping fee.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add empty comment (negative, 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "comments"
+              ]
+            },
+            "description": "Expected: 422 VALIDATION_ERROR (body min 1 character).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bug Lifecycle",
+      "item": [
+        {
+          "name": "Triage bug NEW -> TRIAGED (QA/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "transition"
+              ]
+            },
+            "description": "Expected: 200 { bug } status TRIAGED. Optional comment is recorded.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"TRIAGED\",\n  \"comment\": \"Confirmed reproducible; assigning for investigation.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Start work TRIAGED -> IN_PROGRESS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "transition"
+              ]
+            },
+            "description": "Expected: 200, status IN_PROGRESS. All roles may do this.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"IN_PROGRESS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mark fixed IN_PROGRESS -> FIXED (Developer/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "transition"
+              ]
+            },
+            "description": "Log in as dev@demo.local. Expected: 200, status FIXED.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"FIXED\",\n  \"comment\": \"Shipping is now added after the discount calculation.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Verify fix FIXED -> VERIFIED (QA/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "transition"
+              ]
+            },
+            "description": "Log in as qa@demo.local. Expected: 200, status VERIFIED.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"VERIFIED\",\n  \"comment\": \"Retested with SAVE10; total now matches the confirmation email.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Close bug VERIFIED -> CLOSED (QA/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "transition"
+              ]
+            },
+            "description": "Expected: 200, status CLOSED.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"CLOSED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reopen bug FIXED/VERIFIED/CLOSED -> REOPENED (QA/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "transition"
+              ]
+            },
+            "description": "Expected: 200, status REOPENED when the fix does not hold.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"REOPENED\",\n  \"comment\": \"Regression: total is wrong again with two promo codes.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Developer verifies own fix (negative, 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "transition"
+              ]
+            },
+            "description": "Log in as dev@demo.local with a FIXED bug. Expected: 403 FORBIDDEN \u2014 developers cannot verify their own fixes (TC-API-03).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"VERIFIED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "QA marks bug FIXED (negative, 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "transition"
+              ]
+            },
+            "description": "Log in as qa@demo.local with an IN_PROGRESS bug. Expected: 403 \u2014 only ADMIN/DEVELOPER mark FIXED.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"FIXED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Illegal transition NEW -> VERIFIED (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "transition"
+              ]
+            },
+            "description": "With a NEW bug. Expected: rejected with an error listing the allowed transitions (TRIAGED, CLOSED) (TC-API-04).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"VERIFIED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Transition with invalid status value (negative, 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "transition"
+              ]
+            },
+            "description": "Expected: 422 VALIDATION_ERROR for the 'to' field.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"DONE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Test Cases",
+      "item": [
+        {
+          "name": "List test cases",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/test-cases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test-cases"
+              ]
+            },
+            "description": "Expected: 200 { testCases: [...] } with seeded cases. Copy an id into {{testCaseId}}."
+          }
+        },
+        {
+          "name": "List test cases filtered by status/priority",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/test-cases?status=ACTIVE&priority=P1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test-cases"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "ACTIVE"
+                },
+                {
+                  "key": "priority",
+                  "value": "P1"
+                }
+              ]
+            },
+            "description": "Expected: 200, only ACTIVE P1 cases."
+          }
+        },
+        {
+          "name": "Get test case by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/test-cases/{{testCaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test-cases",
+                "{{testCaseId}}"
+              ]
+            },
+            "description": "Expected: 200 { testCase } including executions and linked bugs."
+          }
+        },
+        {
+          "name": "Create test case as QA/Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/test-cases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test-cases"
+              ]
+            },
+            "description": "Expected: 201 { testCase }. Code must look like TC-001.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"TC-101\",\n  \"title\": \"Promo code SAVE10 applies a 10% discount\",\n  \"preconditions\": \"Cart contains a product over $50; user is at checkout.\",\n  \"steps\": \"1. Enter promo code SAVE10.\\n2. Click Apply.\\n3. Check the order summary.\",\n  \"expectedResult\": \"10% discount applied; total = subtotal - discount + shipping.\",\n  \"priority\": \"P1\",\n  \"status\": \"ACTIVE\",\n  \"projectId\": \"{{projectId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create test case as Developer (negative, 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/test-cases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test-cases"
+              ]
+            },
+            "description": "Log in as dev@demo.local. Expected: 403 FORBIDDEN (TC-API-03).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"TC-102\",\n  \"title\": \"Developer should not create test cases\",\n  \"projectId\": \"{{projectId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create test case with invalid code (negative, 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/test-cases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test-cases"
+              ]
+            },
+            "description": "Expected: 422 \u2014 code must match TC-<digits>.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CASE-1\",\n  \"title\": \"Invalid code format example\",\n  \"projectId\": \"{{projectId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update test case",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/test-cases/{{testCaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test-cases",
+                "{{testCaseId}}"
+              ]
+            },
+            "description": "Expected: 200 { testCase } with updated priority/status.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priority\": \"P2\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Executions",
+      "item": [
+        {
+          "name": "Record PASS execution (QA/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/test-cases/{{testCaseId}}/executions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test-cases",
+                "{{testCaseId}}",
+                "executions"
+              ]
+            },
+            "description": "Expected: 201 { execution } result PASS, executedBy = session user.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"result\": \"PASS\",\n  \"notes\": \"Verified on staging build 1.4.2.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Record FAIL execution linked to a bug",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/test-cases/{{testCaseId}}/executions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test-cases",
+                "{{testCaseId}}",
+                "executions"
+              ]
+            },
+            "description": "Expected: 201 { execution } result FAIL with linkedBug summary (id, title, status, severity).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"result\": \"FAIL\",\n  \"notes\": \"Total excludes shipping with SAVE10; see linked bug.\",\n  \"linkedBugId\": \"{{bugId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Record BLOCKED execution",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/test-cases/{{testCaseId}}/executions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test-cases",
+                "{{testCaseId}}",
+                "executions"
+              ]
+            },
+            "description": "Expected: 201 { execution } result BLOCKED.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"result\": \"BLOCKED\",\n  \"notes\": \"Staging payment gateway unavailable.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Record execution as Developer (negative, 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/test-cases/{{testCaseId}}/executions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test-cases",
+                "{{testCaseId}}",
+                "executions"
+              ]
+            },
+            "description": "Log in as dev@demo.local. Expected: 403 FORBIDDEN \u2014 only ADMIN/QA record executions.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"result\": \"PASS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Record execution with invalid result (negative, 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/test-cases/{{testCaseId}}/executions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test-cases",
+                "{{testCaseId}}",
+                "executions"
+              ]
+            },
+            "description": "Expected: 422 \u2014 result must be PASS, FAIL or BLOCKED.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"result\": \"PASSED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ]
+}
